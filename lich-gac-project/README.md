@@ -27,6 +27,7 @@
 17. **Sĩ quan đi làm thay Chiến sĩ nghĩa vụ**: Khi Chỉ huy sửa tay hoặc dùng **🎯 Giao nhiệm vụ** để xếp một Sĩ quan (Đốc gác) vào vị trí Vọng gác của Chiến sĩ, hệ thống cho phép và chỉ hiển thị cảnh báo vàng (ô viền cam, ghi chú "Sĩ quan đi làm thay vị trí Chiến sĩ"), không báo đỏ, không chặn. Chiều ngược lại — Chiến sĩ vào cột Đốc gác — vẫn báo đỏ và bị chặn.
 18. **Popup chỉnh sửa & cắt lịch**: Trang Quản lý lập lịch chỉ hiển thị lịch đã cắt ở **chế độ chỉ đọc** (kèm tổng quân số, trực cơ động, vắng mặt). Bấm **Cắt lịch ngày mai / cả tuần / cả tháng** để mở popup phủ lên màn hình; trong popup có thể chỉnh sửa bảng lịch và **Phần 2** (đăng ký vắng mặt, tổng quân số, trực cơ động) rồi xác nhận mới cắt. Muốn sửa lịch đã cắt, bấm **✏️ Sửa lịch / vắng mặt** để mở lại popup.
 19. **Hạn phép vắng dài ngày**: Khi đăng ký vắng dài ngày (Từ ngày – Đến ngày), tên hiển thị kèm hạn phép **`(đến dd/mm)`** ngay cạnh tên. Qua ngày hết phép, tên **tự động biến mất** khỏi ô nghỉ; người nhập tay không có hạn phép vẫn được giữ nguyên.
+20. **Bản desktop offline (Electron)**: Thư mục `desktop/` đóng gói toàn bộ web app thành file `.exe` chạy độc lập. Chế độ **hybrid**: mất mạng vẫn đăng nhập bằng tài khoản đã lưu trên máy, vẫn cắt lịch/xuất PDF/Excel/in ấn; khi có mạng vẫn đồng bộ Supabase như bản web. Xem `desktop/README.md` để biết cách chạy và build.
 
 ---
 

@@ -123,7 +123,21 @@
     try {
       if (typeof backendEnabled === "function" && backendEnabled()) {
         // ---- CHẾ ĐỘ CLOUD: đăng nhập qua Supabase Auth ----
-        const profile = await backendSignIn(u, p);
+        let profile;
+        try {
+          profile = await backendSignIn(u, p);
+        } catch (authErr) {
+          // HYBRID OFFLINE: mất mạng → xác thực bằng tài khoản Chỉ huy đã cache trên máy.
+          if (typeof isBackendNetworkError === "function" && isBackendNetworkError(authErr) &&
+              typeof verifyLocalCommanderLogin === "function" && verifyLocalCommanderLogin(u, p)) {
+            setCurrentRole("commander");
+            setCurrentUserLabel(u.toUpperCase());
+            if (typeof markOfflineLoginSession === "function") markOfflineLoginSession();
+            window.location.href = "dashboard.html";
+            return;
+          }
+          throw authErr;
+        }
         if (profile.role !== "commander") {
           errEl.textContent = "Tài khoản này không có quyền Chỉ huy!";
           return;
@@ -167,6 +181,8 @@
     try {
       if (typeof backendEnabled === "function" && backendEnabled()) {
         // ---- CHẾ ĐỘ CLOUD: tìm hồ sơ qua RPC (không cần phiên trước), rồi đăng nhập ----
+        let profile = null;
+        try {
         const client = (typeof backendClient === "function") ? backendClient() : null;
         if (!client) throw new Error("Không khởi tạo được kết nối");
         const cName = cleanName(u).toLowerCase();
@@ -175,7 +191,22 @@
           .maybeSingle();
         if (pfErr) throw new Error("Lỗi tra cứu hồ sơ: " + pfErr.message);
         if (!prof) throw new Error("Tài khoản chưa được Chỉ huy thêm vào hệ thống!");
-        const profile = await backendSignIn(prof.username, p);
+        profile = await backendSignIn(prof.username, p);
+        } catch (authErr) {
+          // HYBRID OFFLINE: mất mạng → đăng nhập bằng tài khoản quân nhân đã cache trên máy.
+          if (typeof isBackendNetworkError === "function" && isBackendNetworkError(authErr)) {
+            const matchedAcc = authenticateSoldierLogin(u, p);
+            if (matchedAcc) {
+              const fullLabel = formatFullAccountName(matchedAcc.fullName, matchedAcc.code);
+              setCurrentRole("staff");
+              setCurrentUserLabel(`${fullLabel} - ${matchedAcc.position || "Chiến sĩ"}`);
+              if (typeof markOfflineLoginSession === "function") markOfflineLoginSession();
+              window.location.href = "lich-gac.html";
+              return;
+            }
+          }
+          throw authErr;
+        }
         setCurrentRole("staff");
         setCurrentUserLabel(`${profile.full_name || prof.full_name} (${prof.code || ""}) - ${prof.position || "Chiến sĩ"}`);
         window.location.href = "lich-gac.html";

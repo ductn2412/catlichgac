@@ -88,6 +88,45 @@ function backendHumanizeError(msg) {
   return msg;
 }
 
+// ===== 2b. HYBRID OFFLINE: ĐĂNG NHẬP BẰNG TÀI KHOẢN CACHE =====
+// Khi mất mạng, vẫn cho đăng nhập bằng tài khoản đã lưu trên máy (localStorage)
+// thay vì chặn ở màn hình đăng nhập. Có mạng trở lại thì vẫn đồng bộ cloud như cũ.
+const OFFLINE_LOGIN_FLAG = "lich-gac-offline-login";
+
+// Phân biệt lỗi mạng với lỗi sai tài khoản/mật khẩu.
+function isBackendNetworkError(err) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
+  const msg = String(err && err.message ? err.message : err || "").toLowerCase();
+  return /failed to fetch|networkerror|network error|load failed|fetch failed|err_internet|err_name|err_connection|err_timed_out|timeout|timed out|offline|econn|enotfound|không kết nối được server|kiểm tra mạng/.test(msg);
+}
+
+// Xác thực Chỉ huy bằng tài khoản đã cache trong localStorage.
+function verifyLocalCommanderLogin(username, password) {
+  const u = String(username || "").trim().toLowerCase();
+  const accs = (typeof S !== "undefined" && S && S.accounts) ? S.accounts : {};
+  if (!u || !accs[u]) return false;
+  if (typeof verifyPasswordRecord !== "function") return false;
+  try { return verifyPasswordRecord(String(accs[u]), String(password || "")); } catch (e) { return false; }
+}
+
+function markOfflineLoginSession() {
+  try { sessionStorage.setItem(OFFLINE_LOGIN_FLAG, "1"); } catch (e) {}
+}
+
+// Trang sau khi vào hiển thị banner nhắc đang dùng bản offline.
+function backendNotifyOfflineLoginIfAny() {
+  try {
+    if (sessionStorage.getItem(OFFLINE_LOGIN_FLAG) !== "1") return;
+    sessionStorage.removeItem(OFFLINE_LOGIN_FLAG);
+    setTimeout(() => {
+      backendShowBanner(
+        "📴 Đang đăng nhập ngoại tuyến bằng dữ liệu lưu trên máy này. Khi có mạng, thay đổi sẽ tự đồng bộ lên cloud.",
+        "warn"
+      );
+    }, 400);
+  } catch (e) {}
+}
+
 // ===== 3. NẠP TRẠNG THÁI (S) TỪ CLOUD =====
 // Trả về { ok, data (S object), version, fromCache }
 async function backendLoadState() {
@@ -270,6 +309,7 @@ let _backendHoldToken = null;
 function backendBootAndSync() {
   if (_backendBooted) return;
   _backendBooted = true;
+  backendNotifyOfflineLoginIfAny();
   if (!backendEnabled()) return;
 
   backendLoadState().then(res => {

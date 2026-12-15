@@ -400,5 +400,25 @@ function officerSubCtx() {
     warnings.some(w => /SAI CHỨC DANH/.test(w) && /Đốc gác/.test(w)), JSON.stringify(warnings));
 }
 
+// ---------- C10: Đăng nhập offline (Hybrid) ----------
+{
+  const backendSrc = fs.readFileSync(ROOT + "js/backend.js", "utf8");
+  const ctx = makeCtx();
+  loadBase(ctx, { role: null });
+  vm.runInContext(backendSrc, ctx);
+  check("C10: nhận diện lỗi mất mạng 'Failed to fetch'",
+    vm.runInContext('isBackendNetworkError(new Error("Failed to fetch"))', ctx) === true);
+  check("C10: nhận diện lỗi mạng đã dịch sang tiếng Việt",
+    vm.runInContext('isBackendNetworkError(new Error("Không kết nối được server — kiểm tra mạng."))', ctx) === true);
+  check("C10: không coi sai mật khẩu là lỗi mạng",
+    vm.runInContext('isBackendNetworkError(new Error("Sai tài khoản hoặc mật khẩu!"))', ctx) === false);
+  check("C10: xác thực Chỉ huy bằng tài khoản cache khi offline",
+    vm.runInContext('verifyLocalCommanderLogin("chihuy", "doi3")', ctx) === true);
+  check("C10: sai mật khẩu thì không cho đăng nhập offline",
+    vm.runInContext('verifyLocalCommanderLogin("chihuy", "sai-mat-khau")', ctx) === false);
+  check("C10: tài khoản không tồn tại không cho đăng nhập offline",
+    vm.runInContext('verifyLocalCommanderLogin("khongco", "x")', ctx) === false);
+}
+
 console.log(`\n=== ${pass} PASS / ${fail} FAIL ===`);
 process.exit(fail ? 1 : 0);

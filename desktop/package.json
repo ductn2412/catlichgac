@@ -1,0 +1,50 @@
+{
+  "name": "lich-gac-doi-3-desktop",
+  "version": "1.0.0",
+  "description": "Lịch Gác Đội 3 — bản desktop offline (Electron)",
+  "main": "main.js",
+  "author": "Doi 3",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "sync-web": "node scripts/sync-web.js",
+    "start": "npm run sync-web && electron .",
+    "smoke": "npm run sync-web && electron . --smoke",
+    "dist": "npm run sync-web && electron-builder --win portable",
+    "dist:installer": "npm run sync-web && electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "vn.doi3.lichgac",
+    "productName": "Lich Gac Doi 3",
+    "artifactName": "Lich-Gac-Doi-3-${version}-${arch}.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "app",
+        "to": "app"
+      }
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Lịch Gác Đội 3"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}
